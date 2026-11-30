@@ -19,9 +19,9 @@
 1. **Buka Folder di VS Code:**
 2. **Jalankan Back-End (Server HTTP):**
 * Buka terminal baru di VS Code
-cd backend
-python -m pip install flask flask-cors
-python app.py
+* **cd backend**
+* **python -m pip install flask flask-cors**
+* **python app.py**
 3. **buka browser:**
 ketik:(http://localhost:5000)
 
