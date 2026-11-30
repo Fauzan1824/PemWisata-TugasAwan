@@ -8,7 +8,7 @@
 * **Fauzan Ahmad Choiry** — 103012400120
 * **Muh. Dava Razwa** — 103012400035
 * **Putra Rizaqi Athallah** — 103012400022
-* **A. Najwa Sabrina N.** — 103012400180
+* **A. Najwa Sabrina Nusawan** — 103012400180
 
 ---
 
