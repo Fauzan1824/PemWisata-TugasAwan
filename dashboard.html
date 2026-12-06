@@ -202,6 +202,7 @@
         <a class="menu-item" id="nav-data" onclick="bukaTab('data')">Data</a>
         <a class="menu-item" id="nav-laporan" onclick="bukaTab('laporan')">Laporan</a>
         <a class="menu-item" id="nav-pengaturan" onclick="bukaTab('pengaturan')">Pengaturan</a>
+        <a class="menu-item" href="profil.html" style="color:#0D9488;font-weight:600;">Profil Anggota</a>
       </div>
       <a class="btn-logout" onclick="logout()">Keluar</a>
     </div>
@@ -299,13 +300,36 @@
   const API_BASE = "http://localhost:5000/api";
   const savedUser = localStorage.getItem('pemwisata_user');
   if (!savedUser) {
-    window.location.href = 'login.html';
+    window.location.href = 'index.html';
   }
   let currentUser = JSON.parse(savedUser) || { id: 1, nama: "Pengguna", email: "" };
 
   document.getElementById('header-user').innerText = currentUser.nama;
   document.getElementById('set-nama').value = currentUser.nama;
   document.getElementById('set-email').value = currentUser.email;
+
+  const defaultGuides = [
+    { id: 1, nama: "Budi Santoso", kota: "Bandung", spesialisasi: "Wisata Alam & Kawah", tarif: 350000, jadwal: "Tersedia", rating: 4.9 },
+    { id: 2, nama: "Siti Rahma", kota: "Yogyakarta", spesialisasi: "Sejarah & Budaya", tarif: 300000, jadwal: "Tersedia", rating: 4.8 },
+    { id: 3, nama: "Andi Wijaya", kota: "Bali", spesialisasi: "Pantai & Kuliner", tarif: 450000, jadwal: "Penuh", rating: 5.0 }
+  ];
+  const defaultBookings = [
+    { id: 1, wisatawan: currentUser.nama, pemandu: "Budi Santoso", kota: "Bandung", tanggal: "2026-12-05", ulasan: "Pemandu sangat ramah!", status: "Selesai" }
+  ];
+
+  function getLocalGuides() {
+    if (!localStorage.getItem('pemwisata_guides_db')) {
+      localStorage.setItem('pemwisata_guides_db', JSON.stringify(defaultGuides));
+    }
+    return JSON.parse(localStorage.getItem('pemwisata_guides_db'));
+  }
+
+  function getLocalBookings() {
+    if (!localStorage.getItem('pemwisata_bookings_db')) {
+      localStorage.setItem('pemwisata_bookings_db', JSON.stringify(defaultBookings));
+    }
+    return JSON.parse(localStorage.getItem('pemwisata_bookings_db'));
+  }
 
   function bukaTab(tabName) {
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -316,20 +340,17 @@
 
   function logout() {
     localStorage.removeItem('pemwisata_user');
-    window.location.href = 'login.html';
+    window.location.href = 'index.html';
   }
 
-  async function loadAllData(query = '') {
-    const resG = await fetch(`${API_BASE}/guides?q=${encodeURIComponent(query)}`);
-    const guides = await resG.json();
+  function renderUI(guides, bookings) {
     document.getElementById('stat-guides').innerText = `${guides.length} Pemandu`;
-
     document.getElementById('table-guides').innerHTML = guides.map(g => `
       <tr>
         <td><b>${g.nama}</b></td>
         <td>${g.kota}</td>
         <td>${g.spesialisasi}</td>
-        <td>Rp${g.tarif.toLocaleString('id-ID')}</td>
+        <td>Rp${Number(g.tarif).toLocaleString('id-ID')}</td>
         <td>${g.jadwal}</td>
         <td>
           <button class="btn btn-warn" onclick="toggleJadwal(${g.id}, '${g.jadwal}')">Ubah Status</button>
@@ -339,13 +360,10 @@
     `).join('');
 
     document.getElementById('b-pemandu').innerHTML = guides.map(g =>
-      `<option value="${g.nama}">${g.nama} (${g.kota} - Rp${g.tarif.toLocaleString('id-ID')})</option>`
+      `<option value="${g.nama}">${g.nama} (${g.kota} - Rp${Number(g.tarif).toLocaleString('id-ID')})</option>`
     ).join('');
 
-    const resB = await fetch(`${API_BASE}/bookings`);
-    const bookings = await resB.json();
     document.getElementById('stat-bookings').innerText = `${bookings.length} Jadwal`;
-
     document.getElementById('table-bookings').innerHTML = bookings.map(b => `
       <tr>
         <td>${b.wisatawan}</td>
@@ -365,6 +383,23 @@
     `).join('');
   }
 
+  async function loadAllData(query = '') {
+    try {
+      const resG = await fetch(`${API_BASE}/guides?q=${encodeURIComponent(query)}`);
+      const guides = await resG.json();
+      const resB = await fetch(`${API_BASE}/bookings`);
+      const bookings = await resB.json();
+      renderUI(guides, bookings);
+    } catch (err) {
+      let guides = getLocalGuides();
+      if (query) {
+        const q = query.toLowerCase();
+        guides = guides.filter(g => g.nama.toLowerCase().includes(q) || g.kota.toLowerCase().includes(q));
+      }
+      renderUI(guides, getLocalBookings());
+    }
+  }
+
   function cariPemandu() {
     bukaTab('data');
     loadAllData(document.getElementById('search-box').value);
@@ -372,73 +407,102 @@
 
   async function tambahPemandu(e) {
     e.preventDefault();
-    await fetch(`${API_BASE}/guides`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        nama: document.getElementById('g-nama').value,
-        kota: document.getElementById('g-kota').value,
-        spesialisasi: document.getElementById('g-spesialisasi').value,
-        tarif: document.getElementById('g-tarif').value
-      })
-    });
+    const payload = {
+      nama: document.getElementById('g-nama').value,
+      kota: document.getElementById('g-kota').value,
+      spesialisasi: document.getElementById('g-spesialisasi').value,
+      tarif: Number(document.getElementById('g-tarif').value)
+    };
+    try {
+      await fetch(`${API_BASE}/guides`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    } catch (err) {
+      const guides = getLocalGuides();
+      guides.push({ id: Date.now(), ...payload, jadwal: 'Tersedia', rating: 5.0 });
+      localStorage.setItem('pemwisata_guides_db', JSON.stringify(guides));
+    }
     e.target.reset();
     loadAllData();
   }
 
   async function toggleJadwal(id, statusSekarang) {
     const statusBaru = statusSekarang === 'Tersedia' ? 'Penuh' : 'Tersedia';
-    await fetch(`${API_BASE}/guides/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ jadwal: statusBaru })
-    });
+    try {
+      await fetch(`${API_BASE}/guides/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jadwal: statusBaru })
+      });
+    } catch (err) {
+      const guides = getLocalGuides().map(g => g.id === id ? { ...g, jadwal: statusBaru } : g);
+      localStorage.setItem('pemwisata_guides_db', JSON.stringify(guides));
+    }
     loadAllData();
   }
 
   async function hapusPemandu(id) {
-    await fetch(`${API_BASE}/guides/${id}`, { method: 'DELETE' });
+    try {
+      await fetch(`${API_BASE}/guides/${id}`, { method: 'DELETE' });
+    } catch (err) {
+      const guides = getLocalGuides().filter(g => g.id !== id);
+      localStorage.setItem('pemwisata_guides_db', JSON.stringify(guides));
+    }
     loadAllData();
   }
 
   async function buatReservasi(e) {
     e.preventDefault();
-    await fetch(`${API_BASE}/bookings`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        wisatawan: currentUser.nama,
-        pemandu: document.getElementById('b-pemandu').value,
-        tanggal: document.getElementById('b-tanggal').value,
-        ulasan: document.getElementById('b-ulasan').value || 'Reservasi baru'
-      })
-    });
+    const pemandu = document.getElementById('b-pemandu').value;
+    const tanggal = document.getElementById('b-tanggal').value;
+    const ulasan = document.getElementById('b-ulasan').value || 'Reservasi baru';
+    try {
+      await fetch(`${API_BASE}/bookings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ wisatawan: currentUser.nama, pemandu, tanggal, ulasan })
+      });
+    } catch (err) {
+      const guides = getLocalGuides();
+      const found = guides.find(g => g.nama === pemandu);
+      const bookings = getLocalBookings();
+      bookings.push({ id: Date.now(), wisatawan: currentUser.nama, pemandu, kota: found ? found.kota : 'Indonesia', tanggal, ulasan });
+      localStorage.setItem('pemwisata_bookings_db', JSON.stringify(bookings));
+    }
     e.target.reset();
     loadAllData();
   }
 
   async function hapusReservasi(id) {
-    await fetch(`${API_BASE}/bookings/${id}`, { method: 'DELETE' });
+    try {
+      await fetch(`${API_BASE}/bookings/${id}`, { method: 'DELETE' });
+    } catch (err) {
+      const bookings = getLocalBookings().filter(b => b.id !== id);
+      localStorage.setItem('pemwisata_bookings_db', JSON.stringify(bookings));
+    }
     loadAllData();
   }
 
   async function updateProfil(e) {
     e.preventDefault();
-    const res = await fetch(`${API_BASE}/users/${currentUser.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        nama: document.getElementById('set-nama').value,
-        email: document.getElementById('set-email').value
-      })
-    });
-    const data = await res.json();
-    if (res.ok) {
-      currentUser = data.user;
-      localStorage.setItem('pemwisata_user', JSON.stringify(currentUser));
-      document.getElementById('header-user').innerText = currentUser.nama;
-      alert(data.message);
+    const nama = document.getElementById('set-nama').value;
+    const email = document.getElementById('set-email').value;
+    try {
+      const res = await fetch(`${API_BASE}/users/${currentUser.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nama, email })
+      });
+      const data = await res.json();
+      if (res.ok) currentUser = data.user;
+    } catch (err) {
+      currentUser = { ...currentUser, nama, email };
     }
+    localStorage.setItem('pemwisata_user', JSON.stringify(currentUser));
+    document.getElementById('header-user').innerText = currentUser.nama;
+    alert('Profil berhasil diperbarui!');
   }
 
   loadAllData();

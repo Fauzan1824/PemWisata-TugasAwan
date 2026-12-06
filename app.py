@@ -1,12 +1,11 @@
 from flask import Flask, jsonify, request, send_from_directory, redirect
 from flask_cors import CORS
-import os
 
 app = Flask(__name__, static_folder='.')
 CORS(app)
 
 # ==============================================================================
-# DATA IN-MEMORY (3 ENTITAS TANPA DATABASE SESUAI KETENTUAN TUGAS 9)
+# DATA IN-MEMORY (3 ENTITAS TANPA DATABASE)
 # ==============================================================================
 users = []
 
@@ -43,7 +42,7 @@ guides = [
 bookings = [
     {
         "id": 1,
-        "wisatawan": "Fauzan Ahmad Choiry",
+        "wisatawan": "rina putri",
         "pemandu": "Budi Santoso",
         "kota": "Bandung",
         "tanggal": "2026-12-05",
@@ -53,12 +52,14 @@ bookings = [
     }
 ]
 
-# ==============================================================================
-# 0. HALAMAN FRONT-END VIA HTTP (http://127.0.0.1:5000)
-# ==============================================================================
+
 @app.route('/')
 def root():
-    return redirect('/login.html')
+    return redirect('/index.html')
+
+@app.route('/index.html')
+def serve_index():
+    return send_from_directory('.', 'index.html')
 
 @app.route('/login.html')
 def serve_login():
@@ -68,9 +69,11 @@ def serve_login():
 def serve_dashboard():
     return send_from_directory('.', 'dashboard.html')
 
-# ==============================================================================
-# 1. ENDPOINT HTTP API: AUTENTIKASI (REGISTER, LOGIN, UPDATE PROFIL)
-# ==============================================================================
+@app.route('/profil.html')
+def serve_profil():
+    return send_from_directory('.', 'profil.html')
+
+
 @app.route('/api/register', methods=['POST'])
 def register():
     data = request.json
@@ -109,9 +112,7 @@ def update_user(user_id):
             return jsonify({"status": "success", "message": "Profil diperbarui!", "user": u}), 200
     return jsonify({"status": "error", "message": "User tidak ditemukan"}), 404
 
-# ==============================================================================
-# 2. ENDPOINT HTTP API: CRUD PEMANDU WISATA (ENTITAS GUIDES)
-# ==============================================================================
+
 @app.route('/api/guides', methods=['GET'])
 def get_guides():
     keyword = request.args.get('q', '').lower()
@@ -156,9 +157,6 @@ def delete_guide(guide_id):
     guides = [g for g in guides if g["id"] != guide_id]
     return jsonify({"status": "success", "message": "Pemandu berhasil dihapus!"}), 200
 
-# ==============================================================================
-# 3. ENDPOINT HTTP API: CRUD RESERVASI & ULASAN (USERS + GUIDES)
-# ==============================================================================
 @app.route('/api/bookings', methods=['GET'])
 def get_bookings():
     return jsonify(bookings), 200

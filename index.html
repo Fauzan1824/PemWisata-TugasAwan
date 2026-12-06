@@ -61,6 +61,10 @@
     color: var(--text-muted);
     font-weight: 500;
   }
+  .nav-links a.highlight {
+    color: var(--primary);
+    font-weight: 600;
+  }
   .auth-wrapper {
     flex: 1;
     display: flex;
@@ -146,6 +150,8 @@
     <div class="nav-links">
       <a href="#" onclick="switchView('login')">Beranda</a>
       <span>|</span>
+      <a href="profil.html" class="highlight">Profil Anggota</a>
+      <span>|</span>
       <a href="#" onclick="alert('Silakan klik Daftar untuk membuat akun baru sebelum Masuk.')">Bantuan</a>
     </div>
   </div>
@@ -217,16 +223,20 @@
     el.style.display = 'block';
   }
 
+  function getLocalUsers() {
+    return JSON.parse(localStorage.getItem('pemwisata_users_db')) || [];
+  }
+
   async function submitLogin(e) {
     e.preventDefault();
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+
     try {
       const res = await fetch(`${API_BASE}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: document.getElementById('login-email').value,
-          password: document.getElementById('login-password').value
-        })
+        body: JSON.stringify({ email, password })
       });
       const data = await res.json();
       if (res.ok) {
@@ -236,7 +246,14 @@
         showAlert('login-alert', data.message + ' Silakan Daftar terlebih dahulu.', true);
       }
     } catch (err) {
-      showAlert('login-alert', 'Gagal terhubung ke server HTTP (pastikan python app.py berjalan).', true);
+      const users = getLocalUsers();
+      const found = users.find(u => u.email === email && u.password === password);
+      if (found) {
+        localStorage.setItem('pemwisata_user', JSON.stringify(found));
+        window.location.href = 'dashboard.html';
+      } else {
+        showAlert('login-alert', 'Email atau kata sandi salah! Silakan Daftar terlebih dahulu.', true);
+      }
     }
   }
 
@@ -256,7 +273,7 @@
       const res = await fetch(`${API_BASE}/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nama: nama, email: email, password: pass })
+        body: JSON.stringify({ nama, email, password: pass })
       });
       const data = await res.json();
       if (res.ok) {
@@ -268,7 +285,17 @@
         showAlert('reg-alert', data.message, true);
       }
     } catch (err) {
-      showAlert('reg-alert', 'Gagal terhubung ke server HTTP.', true);
+      const users = getLocalUsers();
+      if (users.some(u => u.email === email)) {
+        showAlert('reg-alert', 'Email sudah terdaftar!', true);
+        return;
+      }
+      users.push({ id: users.length + 1, nama, email, password: pass, role: 'Wisatawan' });
+      localStorage.setItem('pemwisata_users_db', JSON.stringify(users));
+      e.target.reset();
+      switchView('login');
+      document.getElementById('login-email').value = email;
+      showAlert('login-alert', 'Pendaftaran berhasil! Silakan masuk.', false);
     }
   }
 </script>
