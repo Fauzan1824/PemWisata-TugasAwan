@@ -8,7 +8,7 @@
 * **Fauzan Ahmad Choiry** — 103012400120
 * **Muh. Dava Razwa** — 103012400035
 * **Putra Rizaqi Athallah** — 103012400022
-* **A. Najwa Sabrina N.** — 103012400180
+* **A. Najwa Sabrina Nusawan** — 103012400180
 
 ---
 
@@ -19,9 +19,9 @@
 1. **Buka Folder di VS Code:**
 2. **Jalankan Back-End (Server HTTP):**
 * Buka terminal baru di VS Code
-cd backend
-python -m pip install flask flask-cors
-python app.py
+* **cd backend**
+* **python -m pip install flask flask-cors**
+* **python app.py**
 3. **buka browser:**
 ketik:(http://localhost:5000)
 

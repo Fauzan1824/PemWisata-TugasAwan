@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PemWisata - Profil Anggota Kelompok</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0D9488;
+    --primary-hover: #0F766E;
+    --primary-light: #CCFBF1;
+    --bg-canvas: #F1F5F9;
+    --bg-white: #FFFFFF;
+    --text-dark: #0F172A;
+    --text-muted: #64748B;
+    --border: #CBD5E1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg-canvas); color: var(--text-dark); min-height: 100vh; }
+  h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; }
+  .topbar {
+    background: var(--bg-white); border-bottom: 1px solid var(--border);
+    padding: 16px 40px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .logo { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 22px; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+  .logo-badge { background: var(--primary); color: #FFF; padding: 5px 11px; border-radius: 8px; font-size: 14px; }
+  .nav-links a { text-decoration: none; color: var(--primary); font-weight: 600; font-size: 14px; margin-left: 18px; }
+  .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+  .header-box { text-align: center; margin-bottom: 32px; }
+  .header-box h1 { font-size: 28px; margin-bottom: 8px; }
+  .header-box p { color: var(--text-muted); font-size: 15px; }
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+  .member-card {
+    background: var(--bg-white); border: 1px solid var(--border); border-radius: 14px;
+    padding: 28px 20px; text-align: center; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  }
+  .avatar-circle {
+    width: 72px; height: 72px; border-radius: 50%; background: var(--primary-light);
+    color: var(--primary-hover); font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700;
+    font-size: 22px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
+  }
+  .member-card h3 { font-size: 17px; margin-bottom: 6px; }
+  .nim-badge {
+    display: inline-block; background: #F1F5F9; color: var(--text-dark);
+    padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 10px;
+  }
+  .role-text { font-size: 13px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo"><span class="logo-badge">PW</span> PemWisata</div>
+    <div class="nav-links">
+      <a href="index.html">Masuk / Daftar</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="profil.html">Profil Anggota</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="header-box">
+      <h1>Profil Anggota Kelompok Mieayamjabrig</h1>
+      <p>Kelas IF-48-08 • S1 Informatika, Fakultas Informatika, Universitas Telkom</p>
+    </div>
+
+    <div class="team-grid">
+      <div class="member-card">
+        <div class="avatar-circle">FA</div>
+        <h3>Fauzan Ahmad Choiry</h3>
+        <div class="nim-badge">103012400120</div>
+        <p class="role-text">Full-Stack & Cloud Architecture</p>
+      </div>
+
+      <div class="member-card">
+        <div class="avatar-circle">MD</div>
+        <h3>Muh. Dava Razwa</h3>
+        <div class="nim-badge">103012400035</div>
+        <p class="role-text">Cloud Infrastructure & AWS</p>
+      </div>
+
+      <div class="member-card">
+        <div class="avatar-circle">PR</div>
+        <h3>Putra Rizaqi Athallah</h3>
+        <div class="nim-badge">103012400022</div>
+        <p class="role-text">Front-End & UI/UX Design</p>
+      </div>
+
+      <div class="member-card">
+        <div class="avatar-circle">AN</div>
+        <h3>A. Najwa Sabrina N.</h3>
+        <div class="nim-badge">103012400180</div>
+        <p class="role-text">System Analyst & Documentation</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
